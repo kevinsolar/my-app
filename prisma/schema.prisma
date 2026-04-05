@@ -1,0 +1,28 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Task {
+  id                  String             @id @default(cuid())
+  title               String
+  completed           Boolean            @default(false)
+  isOverdue           Boolean            @default(false) // Traço para sinalizar que foi esquecida
+  date                DateTime           // The specific day this task belongs to
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  recurringTemplate   RecurringTemplate? @relation(fields: [recurringTemplateId], references: [id], onDelete: SetNull)
+  recurringTemplateId String?
+}
+
+model RecurringTemplate {
+  id        String   @id @default(cuid())
+  title     String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  tasks     Task[]
+}
